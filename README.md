@@ -1,6 +1,6 @@
 # Zoramine Store
 
-A 5tratumOS custom store with one app: a pruned Zcash full node.
+A 5tratumOS custom store: a pruned Zcash node, and a Cheetahcoin (CHTA) solo pool for small miners.
 
 ## Install
 
@@ -41,3 +41,12 @@ release needs a manual look first. Check the Actions tab if updates seem to stop
 To change them, edit `zoramine-zcash/docker-compose.yml`.
 
 The dashboard is read-only and open to your LAN. The node's RPC port is not published.
+
+## CHTA Solo
+
+A Cheetahcoin (CHTA) node and solo pool for small miners. Packages Craig Donnachie's Cheetahcoin
+Core and Cheetahcoin Solo Pool images, unchanged.
+Point a miner at `stratum+tcp://<pi-address>:54327`, username `CHTA_ADDRESS.worker`, password `x`.
+New miners start at difficulty 0.001. Larger miners can use the password `d=1024`.
+Rewards go to the address in the username. The node's own wallet is not used, so do not store coins in it.
+Updates are manual: bump the two image tags and digests.

@@ -1,0 +1,23 @@
+manifestVersion: 1
+id: zoramine-chta
+category: bitcoin
+name: CHTA Solo
+version: "1.0.16"
+tagline: Cheetahcoin node and solo pool for small miners
+description: >-
+  A Cheetahcoin (CHTA) full node and solo pool by Craig Donnachie, set up for very
+  small miners such as NMMiner and NerdMiner. Point a miner at port 54327 with
+  YOUR_CHTA_ADDRESS.worker as the username. A block pays that address in full. No fee.
+  The node must finish syncing before miners get work.
+developer: Craig Donnachie
+website: https://github.com/cdonnachie/cheetahcoin-solo-pool-docker
+dependencies: []
+repo: https://github.com/cdonnachie/cheetahcoin-solo-pool-docker
+support: https://github.com/cdonnachie/cheetahcoin-solo-pool-docker/issues
+port: 21281
+icon: https://raw.githubusercontent.com/Lowryo/zoramine-store/main/zoramine-chta/icon.svg
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Zoramine

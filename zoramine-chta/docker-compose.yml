@@ -1,0 +1,69 @@
+version: "3.7"
+
+services:
+  # Tells 5tratumOS which container is the web page. It adds the page's port itself.
+  app_proxy:
+    environment:
+      APP_HOST: pool
+      APP_PORT: 3000
+
+  node:
+    image: ghcr.io/cdonnachie/cheetahcoin-core:2.5.0-1@sha256:d7e323e0a0c5bc54f270d71b3da5e7adec7f43ad164f436d28a529c0b05fe70e
+    user: "1000:1000"
+    restart: unless-stopped
+    # Time to write its databases out on shutdown
+    stop_grace_period: 15m
+    # Low priority: gives way to the other nodes and pools.
+    cpus: 1
+    cpu_shares: 256
+    mem_limit: 3g
+    environment:
+      CHTA_NETWORK: main
+      P2P_PORT: "8537"
+      RPC_PORT: "8536"
+      # Only this app's own containers can reach the RPC port. It is not published.
+      RPC_USER: chta
+      RPC_PASS: chta-internal
+      RPC_ALLOW: 0.0.0.0/0
+      ZMQ_PORT: "28536"
+    volumes:
+      - ${APP_DATA_DIR}/data/node:/data/cheetahcoin
+      - ${APP_DATA_DIR}/data/settings:/data/settings:ro
+    security_opt:
+      - no-new-privileges:true
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+  pool:
+    image: ghcr.io/cdonnachie/cheetahcoin-solo-pool:1.0.16@sha256:dce8e7d1f758431e092af333823144087485d908ee4e9ae44d85d48b49ae49bc
+    user: "1000:1000"
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      - node
+    cpus: 0.5
+    mem_limit: 256m
+    ports:
+      # Miners connect here
+      - "54327:54327"
+    environment:
+      RPC_HOST: node
+      RPC_PORT: "8536"
+      RPC_USER: chta
+      RPC_PASS: chta-internal
+      STRATUM_PORT: "54327"
+      # For NMMiner and NerdMiner. Bigger miners can put d=1024 in their password.
+      START_DIFFICULTY: "0.001"
+      MIN_DIFFICULTY: "0.001"
+      ZMQ_URL: tcp://node:28536
+      TRUSTED_PROXY: gateway
+    volumes:
+      - ${APP_DATA_DIR}/data/pool:/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logs
