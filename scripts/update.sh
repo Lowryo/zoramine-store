@@ -11,7 +11,8 @@ fi
 
 new=$(git ls-remote --tags https://github.com/zakura-core/zakura 'v1.*' |
   sed -nE 's#.*refs/tags/v(1\.[0-9]+\.[0-9]+)$#\1#p' | sort -V | tail -1)
-old=$(sed -nE 's/^version: "(.*)"/\1/p' $manifest)
+# Compare the node version; the app version can carry a fourth number for packaging fixes.
+old=$(sed -nE 's/^ *NODE_VERSION: "(.*)"/\1/p' $compose)
 [ -n "$new" ] || { echo "No release found" >&2; exit 1; }
 [ "$new" != "$old" ] || { echo "Already on $old"; exit 0; }
 [ "$(printf '%s\n' "$old" "$new" | sort -V | tail -1)" = "$new" ] || { echo "Refusing to downgrade" >&2; exit 1; }

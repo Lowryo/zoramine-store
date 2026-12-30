@@ -14,13 +14,13 @@ A 5tratumOS custom store with one app: a pruned Zcash full node.
    ```
 
 3. In 5tratumOS: **App Store > Add custom store**, paste the repo URL, install **Zcash Node**.
-4. Open it from its tile, or at `http://<pi-address>:21280`.
+4. Open it from its tile, or at `http://<pi-address>/apps/zoramine-zcash/`.
 
 ## Before installing
 
 - App data must be on an SSD with at least 50 GB free.
 - `docker info 2>&1 | grep -i "memory limit"` should print nothing. If it warns, the
-  kernel is ignoring memory limits, so the 4 GB cap will not apply.
+  kernel is ignoring memory limits, so the 3 GB cap will not apply.
 
 ## Updates
 
@@ -35,8 +35,8 @@ release needs a manual look first. Check the Actions tab if updates seem to stop
 
 | | Node | Dashboard |
 |---|---|---|
-| CPU | 2 cores, low priority | 0.25 core |
-| Memory cap | 4 GB | 32 MB |
+| CPU | 1 core, low priority | 0.25 core |
+| Memory cap | 3 GB | 32 MB |
 
 To change them, edit `zoramine-zcash/docker-compose.yml`.
 

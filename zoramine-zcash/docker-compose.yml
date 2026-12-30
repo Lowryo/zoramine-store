@@ -1,17 +1,24 @@
 version: "3.7"
 
 services:
+  # Tells 5tratumOS which container is the web page. It adds the port itself,
+  # so do not publish one here: that stops the node from starting.
+  app_proxy:
+    environment:
+      APP_HOST: web
+      APP_PORT: 8080
+
   node:
     image: zakuracore/zakura:1.11.0@sha256:9ef71f74ff7dc8d934fda47f48d3389eb4743b55851985facd0cc51da0de0a5e
     restart: unless-stopped
     stop_grace_period: 2m
     # Low priority: uses idle CPU, gives way to BTC/BCH when they are busy.
-    cpus: 2
+    cpus: 1
     cpu_shares: 256
-    mem_limit: 4g
+    mem_limit: 3g
     environment:
       ZAKURA_STATE__STORAGE_MODE__PRUNED__TX_RETENTION: "10000"
-      ZAKURA_SYNC__PARALLEL_CPU_THREADS: "2"
+      ZAKURA_SYNC__PARALLEL_CPU_THREADS: "1"
       ZAKURA_NETWORK__LISTEN_ADDR: "0.0.0.0:8233"
       ZAKURA_NETWORK__P2P_STACK: "legacy"
       ZAKURA_NETWORK__PEERSET_INITIAL_TARGET_SIZE: "25"
@@ -42,8 +49,6 @@ services:
       NODE_VERSION: "1.11.0"
       # Last block this node version accepts. Set by the update workflow.
       NODE_LAST_BLOCK: "3752904"
-    ports:
-      - "21280:8080"
     volumes:
       - ${APP_DATA_DIR}/data/web:/www:ro
     cap_drop:
