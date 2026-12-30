@@ -1,0 +1,53 @@
+version: "3.7"
+
+services:
+  node:
+    image: zakuracore/zakura:1.11.0@sha256:9ef71f74ff7dc8d934fda47f48d3389eb4743b55851985facd0cc51da0de0a5e
+    restart: unless-stopped
+    stop_grace_period: 2m
+    # Low priority: uses idle CPU, gives way to BTC/BCH when they are busy.
+    cpus: 2
+    cpu_shares: 256
+    mem_limit: 4g
+    environment:
+      ZAKURA_STATE__STORAGE_MODE__PRUNED__TX_RETENTION: "10000"
+      ZAKURA_SYNC__PARALLEL_CPU_THREADS: "2"
+      ZAKURA_NETWORK__LISTEN_ADDR: "0.0.0.0:8233"
+      ZAKURA_NETWORK__P2P_STACK: "legacy"
+      ZAKURA_NETWORK__PEERSET_INITIAL_TARGET_SIZE: "25"
+      # Reachable only by the dashboard container: port 8232 is not published.
+      ZAKURA_RPC__LISTEN_ADDR: "0.0.0.0:8232"
+      ZAKURA_RPC__ENABLE_COOKIE_AUTH: "false"
+      ZAKURA_TRACING__USE_COLOR: "false"
+    volumes:
+      - ${APP_DATA_DIR}/data/node:/home/zebra/.cache/zakura
+    security_opt:
+      - no-new-privileges:true
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "2"
+
+  web:
+    image: busybox:1.37.0-musl@sha256:ab3c17bffe320906cb217e1ef8d840a2c188a4a133b53216f6f10acb6360981d
+    restart: unless-stopped
+    init: true
+    command: ["httpd", "-f", "-p", "8080", "-h", "/www", "-c", "/www/httpd.conf"]
+    user: "65534:65534"
+    read_only: true
+    cpus: 0.25
+    mem_limit: 32m
+    environment:
+      NODE_VERSION: "1.11.0"
+      # Last block this node version accepts. Set by the update workflow.
+      NODE_LAST_BLOCK: "3752904"
+    ports:
+      - "21280:8080"
+    volumes:
+      - ${APP_DATA_DIR}/data/web:/www:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *logs

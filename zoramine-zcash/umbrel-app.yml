@@ -1,0 +1,23 @@
+manifestVersion: 1
+id: zoramine-zcash
+category: bitcoin
+name: Zcash Node
+version: "1.11.0"
+tagline: Lightweight pruned Zcash full node
+description: >-
+  A pruned Zcash full node (Zakura) with a one-page status dashboard. Checks
+  the whole chain but keeps only recent transactions, so it needs tens of
+  gigabytes instead of about 300. Limited to two CPU cores at low priority so it
+  gives way to your other nodes. No wallet, no mining, no fees.
+developer: Zoramine
+website: https://github.com/zakura-core/zakura
+dependencies: []
+repo: https://github.com/zakura-core/zakura
+support: https://github.com/zakura-core/zakura/issues
+port: 21280
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Zoramine
+icon: https://raw.githubusercontent.com/Lowryo/zoramine-store/main/zoramine-zcash/icon.svg
