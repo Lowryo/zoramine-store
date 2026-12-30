@@ -11,6 +11,9 @@ services:
     image: ghcr.io/cdonnachie/cheetahcoin-core:2.5.0-1@sha256:d7e323e0a0c5bc54f270d71b3da5e7adec7f43ad164f436d28a529c0b05fe70e
     user: "1000:1000"
     restart: unless-stopped
+    # Pruned: keeps at most about 2 GB of block files. The wallet is off because the pool
+    # does not use it and an out-of-date wallet can stop a pruned node from starting.
+    command: ["-prune=2000", "-disablewallet"]
     # Time to write its databases out on shutdown
     stop_grace_period: 15m
     # Low priority: gives way to the other nodes and pools.

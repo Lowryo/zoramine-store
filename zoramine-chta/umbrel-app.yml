@@ -2,10 +2,10 @@ manifestVersion: 1
 id: zoramine-chta
 category: bitcoin
 name: CHTA Solo
-version: "1.0.16"
+version: "1.0.16.1"
 tagline: Cheetahcoin node and solo pool for small miners
 description: >-
-  A Cheetahcoin (CHTA) full node and solo pool by Craig Donnachie, set up for very
+  A pruned Cheetahcoin (CHTA) full node and solo pool by Craig Donnachie, set up for very
   small miners such as NMMiner and NerdMiner. Point a miner at port 54327 with
   YOUR_CHTA_ADDRESS.worker as the username. A block pays that address in full. No fee.
   The node must finish syncing before miners get work.

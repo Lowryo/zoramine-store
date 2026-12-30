@@ -48,5 +48,5 @@ A Cheetahcoin (CHTA) node and solo pool for small miners. Packages Craig Donnach
 Core and Cheetahcoin Solo Pool images, unchanged.
 Point a miner at `stratum+tcp://<pi-address>:54327`, username `CHTA_ADDRESS.worker`, password `x`.
 New miners start at difficulty 0.001. Larger miners can use the password `d=1024`.
-Rewards go to the address in the username. The node's own wallet is not used, so do not store coins in it.
+Rewards go to the address in the username. The node's own wallet is turned off. The node is pruned to about 2 GB of block files, plus its index.
 Updates are manual: bump the two image tags and digests.
