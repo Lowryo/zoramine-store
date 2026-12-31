@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zcash Solo</title>
+<style>
+:root{color-scheme:dark;--bg:#101214;--card:#191c1f;--line:#2c3035;--text:#eceef0;--dim:#a2a9b1;--gold:#f0b429;--ok:#5cc98a;--bad:#ff8a75}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif;padding:20px 16px 48px}
+main{max-width:920px;margin:0 auto;display:grid;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:20px;font-weight:650}
+h2{font-size:17px;font-weight:650;margin-bottom:12px}
+.pill{font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;color:var(--dim);text-align:right}
+.pill.ok{color:var(--ok);border-color:var(--ok)}.pill.wait{color:var(--gold);border-color:var(--gold)}.pill.bad{color:var(--bad);border-color:var(--bad)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.big{font-size:34px;font-weight:680;line-height:1.15;font-variant-numeric:tabular-nums}
+.dim{color:var(--dim);font-size:14px}
+.bad-text{color:var(--bad)}.ok-text{color:var(--ok)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 16px;margin-top:16px}
+dt{color:var(--dim);font-size:14px}
+dd{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+svg{display:block;width:100%;height:90px;margin-top:14px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{flex:1 1 260px;min-width:0;font:16px ui-monospace,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:8px;padding:10px 16px;background:var(--gold);color:#17130a;cursor:pointer}
+button.copy{background:none;color:var(--gold);padding:4px 8px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+code{font:15px ui-monospace,monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{color:var(--dim);font-weight:500;font-size:14px;text-align:left}
+th,td{padding:8px 16px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.two{display:grid;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+#expiry{border-color:var(--gold);color:var(--gold);font-size:15px}
+[hidden]{display:none!important}
+</style>
+<main>
+<header><h1>Zcash Solo</h1><span class="pill" id="state" role="status">Connecting</span></header>
+<section id="expiry" hidden></section>
+
+<section>
+<h2>Mining</h2>
+<p class="big" id="rate">–</p>
+<p class="dim" id="next"></p>
+<svg id="chart" viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Pool hashrate over the last 24 hours" hidden><path fill="none" stroke="#f0b429" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<dl>
+<div><dt>1 hour average</dt><dd id="r60">–</dd></div>
+<div><dt>24 hour average</dt><dd id="r1440">–</dd></div>
+<div><dt>Average time to a block</dt><dd id="eta">–</dd></div>
+<div><dt>Best share</dt><dd id="best">–</dd></div>
+<div><dt>Network hashrate</dt><dd id="net">–</dd></div>
+<div><dt>Block reward</dt><dd id="reward">–</dd></div>
+</dl>
+</section>
+
+<div class="two">
+<section>
+<h2>Payout address</h2>
+<form id="form"><input id="address" aria-label="Zcash payout address" placeholder="t1..." autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="35"><button>Save</button></form>
+<p class="dim" id="saved" style="margin-top:10px">Block rewards go straight to this address. Use a transparent address (t1 or t3) from a wallet you control.</p>
+</section>
+<section>
+<h2>Connect a miner</h2>
+<div class="row"><span class="dim">Pool</span><span><code id="url"></code><button class="copy" id="copy" type="button">Copy</button></span></div>
+<div class="row"><span class="dim">Worker</span><code>any name</code></div>
+<div class="row"><span class="dim">Password</span><code>x</code></div>
+<p class="dim" style="margin-top:8px">Needs an Equihash miner, such as an Antminer Z15. Bitcoin miners can't mine Zcash.</p>
+</section>
+</div>
+
+<section>
+<h2>Workers</h2>
+<p class="dim" id="noworkers">No miners have connected yet.</p>
+<div class="scroll"><table id="workers" hidden><thead><tr><th>Name</th><th>Hashrate</th><th>Accepted</th><th>Rejected</th><th>Best share</th><th>Last share</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+<h2>Blocks found</h2>
+<p class="dim" id="noblocks">None yet.</p>
+<div class="scroll"><table id="blocks" hidden><thead><tr><th>Block</th><th>Found</th><th>Worker</th><th>Reward</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+<h2>Node</h2>
+<p class="big" id="sync">–</p>
+<p class="dim" id="speed"></p>
+<div class="bar"><i id="fill"></i></div>
+<dl>
+<div><dt>Block</dt><dd id="block">–</dd></div>
+<div><dt>Peers</dt><dd id="peers">–</dd></div>
+<div><dt>Chain on disk</dt><dd id="disk">–</dd></div>
+<div><dt>Version</dt><dd id="ver">–</dd></div>
+</dl>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),put=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}
+const BLOCK=25e3,DAY=864e5
+// A known block and its time, to estimate the network's height during the first sync.
+const tipNow=()=>3701387+(Date.now()-Date.UTC(2026,11,21,21,14,30))/BLOCK
+const unit=(n,s)=>{let i=0;while(n>=1000&&i<5){n/=1000;i++}return(n>=100||!i?Math.round(n):n.toFixed(n<10?2:1))+' '+['','k','M','G','T','P'][i]+s}
+const sols=n=>n?unit(n,'Sol/s'):'0 Sol/s'
+const span=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' hours':s<63072000?Math.round(s/86400).toLocaleString()+' days':Math.round(s/31536000).toLocaleString()+' years'
+function table(id,rows,empty){
+  $(id).hidden=!rows.length;$(empty).hidden=!!rows.length
+  const body=$(id).tBodies[0];body.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');r.forEach(c=>{const td=document.createElement('td');if(Array.isArray(c)){td.textContent=c[0];td.className=c[1]}else td.textContent=c;tr.append(td)});return tr}))
+}
+let seen=[],timer,last,touched=false
+function draw(s){
+  last=s;const n=s.node,main=s.network==='main'
+  const tip=n.synced?n.blocks:Math.max(main?tipNow():n.tip,n.blocks+1),pct=n.synced?100:Math.min(99.9,n.blocks/tip*100)
+  // One status, in the order things have to happen
+  const [text,cls]=!n.up?['Node starting','wait']:!n.synced?['Syncing '+pct.toFixed(1)+'%','wait']:!s.payout?['Add a payout address','wait']:!s.miners?['Ready for miners','ok']:s.problem?[s.problem,'bad']:['Mining','ok']
+  put('state',text);$('state').className='pill '+cls
+  put('rate',sols(s.rates[0]))
+  put('next',!n.up?'The node takes a few minutes to start.':!n.synced?'Miners get work once the node has synced.':!s.payout?'Add a payout address to start mining.':s.miners?s.miners+(s.miners===1?' miner connected':' miners connected'):'Connect a miner to start.')
+  put('r60',sols(s.rates[1]));put('r1440',sols(s.rates[2]))
+  put('eta',s.eta?span(s.eta):'–');put('best',s.best?unit(s.best,''):'–')
+  put('net',s.networkRate?sols(s.networkRate):'–');put('reward',s.subsidy?(+s.subsidy).toFixed(4)+' ZEC':'–')
+  const p=s.points;$('chart').toggleAttribute('hidden',p.length<2)
+  if(p.length>1){const t0=p[0][0],w=p[p.length-1][0]-t0||1,h=Math.max(...p.map(x=>x[1]))||1
+    $('chart').firstElementChild.setAttribute('d','M'+p.map(x=>((x[0]-t0)/w*600).toFixed(1)+' '+(86-x[1]/h*80).toFixed(1)).join('L'))}
+  if(!touched)$('address').value=s.payout
+  put('url','stratum+tcp://'+location.hostname+':'+s.port)
+  table('workers',s.workers.map(w=>[w.name,w.online?sols(w.rate):['Offline','dim'],w.accepted.toLocaleString(),w.rejected.toLocaleString(),w.best?unit(w.best,''):'–',w.last<0?'–':span(w.last)+' ago']),'noworkers')
+  const label=b=>({submitted:'Checking',maturing:'Maturing '+(b.depth||0)+'/100',confirmed:['Confirmed','ok-text'],orphaned:['Orphaned','bad-text'],rejected:['Rejected','bad-text']})[b.status]
+  table('blocks',s.blocks.map(b=>[b.height.toLocaleString(),new Date(b.time*1e3).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),b.worker,b.reward?(+b.reward).toFixed(4)+' ZEC':'–',label(b)]),'noblocks')
+  // Node
+  put('ver',n.version);$('fill').style.width=(n.up?pct:0)+'%'
+  if(!n.up){seen=[];put('sync','Starting');put('speed','')}
+  else{
+    put('sync',n.synced?'Synced':'Syncing '+pct.toFixed(1)+'%')
+    put('block',n.blocks.toLocaleString());put('peers',String(n.peers));put('disk',(n.disk/1e9).toFixed(1)+' GB')
+    if(n.synced)put('speed','Up to date with the network.')
+    else{seen.push([Date.now(),n.blocks]);if(seen.length>60)seen.shift()
+      const dt=Date.now()-seen[0][0],r=(n.blocks-seen[0][1])/dt
+      put('speed',!n.peers?'Looking for other Zcash nodes.':dt<6e4?'Measuring speed.':r>0?'About '+span((tip-n.blocks)/r/1e3)+' left at the current speed. Later blocks are slower.':'Waiting for blocks.')}
+  }
+  const left=main&&n.lastBlock?(n.lastBlock-tip)*BLOCK:1e15
+  $('expiry').hidden=left>10*DAY
+  $('expiry').textContent=left<=0?'This version has expired. Update the app in the App Store.':'This version stops working around '+new Date(Date.now()+left).toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. Update the app in the App Store before then.'
+}
+async function tick(){
+  clearTimeout(timer);if(document.hidden)return
+  try{const r=await fetch('api/status',{signal:AbortSignal.timeout(15e3)});if(!r.ok)throw 0;draw(await r.json())}
+  catch(e){put('state','Page offline');$('state').className='pill bad'}
+  timer=setTimeout(tick,1e4)
+}
+$('address').addEventListener('input',()=>{touched=true})
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();const a=$('address').value.trim(),note=$('saved')
+  if(last&&last.payout&&a!==last.payout&&!confirm('Send future block rewards to\n'+a+'?'))return
+  note.className='dim';note.textContent='Saving'
+  try{const r=await fetch('api/payout',{method:'POST',headers:{'Content-Type':'application/json','X-Zcash-Pool':'1'},body:JSON.stringify({address:a})}),j=await r.json()
+    if(!r.ok)throw new Error(j.error)
+    touched=false;note.className='ok-text';note.textContent='Saved. The node restarts to use it, which can take a few minutes. Sync progress is kept.';tick()}
+  catch(x){note.className='bad-text';note.textContent=x.message||'Could not save. Try again.'}
+})
+$('copy').addEventListener('click',()=>{const t=$('url').textContent,i=document.createElement('textarea');i.value=t;document.body.append(i);i.select();document.execCommand('copy');i.remove();put('copy','Copied');setTimeout(()=>put('copy','Copy'),1500)})
+document.addEventListener('visibilitychange',tick);tick()
+</script>
+</html>

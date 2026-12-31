@@ -1,6 +1,6 @@
 # Zoramine Store
 
-A 5tratumOS custom store: a pruned Zcash node, and a Cheetahcoin (CHTA) solo pool for small miners.
+A 5tratumOS custom store: a pruned Zcash node with a solo pool, and a Cheetahcoin (CHTA) solo pool for small miners.
 
 ## Install
 
@@ -13,7 +13,7 @@ A 5tratumOS custom store: a pruned Zcash node, and a Cheetahcoin (CHTA) solo poo
    git push -u origin main
    ```
 
-3. In 5tratumOS: **App Store > Add custom store**, paste the repo URL, install **Zcash Node**.
+3. In 5tratumOS: **App Store > Add custom store**, paste the repo URL, install **Zcash Solo**.
 4. Open it from its tile, or at `http://<pi-address>/apps/zoramine-zcash/`.
 
 ## Before installing
@@ -33,14 +33,19 @@ release needs a manual look first. Check the Actions tab if updates seem to stop
 
 ## Limits
 
-| | Node | Dashboard |
+| | Node | Pool and page |
 |---|---|---|
-| CPU | 1 core, low priority | 0.25 core |
-| Memory cap | 3 GB | 32 MB |
+| CPU | 1 core, low priority | 0.5 core |
+| Memory cap | 3 GB | 128 MB |
 
 To change them, edit `zoramine-zcash/docker-compose.yml`.
 
-The dashboard is read-only and open to your LAN. The node's RPC port is not published.
+## Mining Zcash
+
+Save a transparent address (t1 or t3) on the page, then point an Equihash (200,9) miner at
+`stratum+tcp://<pi-address>:3336` with any worker name. Blocks pay the saved address directly, with no fee.
+Miners get work once the node has synced. Anyone on your LAN can open the page and change the address.
+The node's RPC port is not published. `data/app/pool.py` is the whole pool, using only Python's standard library.
 
 ## CHTA Solo
 

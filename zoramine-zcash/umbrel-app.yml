@@ -1,14 +1,14 @@
 manifestVersion: 1
 id: zoramine-zcash
 category: bitcoin
-name: Zcash Node
-version: "1.11.0.1"
-tagline: Lightweight pruned Zcash full node
+name: Zcash Solo
+version: "1.11.0.2"
+tagline: Pruned Zcash node and solo mining pool
 description: >-
-  A pruned Zcash full node (Zakura) with a one-page status dashboard. Checks
-  the whole chain but keeps only recent transactions, so it needs tens of
-  gigabytes instead of about 300. Limited to one CPU core at low priority so it
-  gives way to your other nodes. No wallet, no mining, no fees.
+  A pruned Zcash full node (Zakura) with its own solo mining pool. Save a payout
+  address, point an Equihash miner at port 3336, and any block you find pays that
+  address directly. No fee and no wallet to look after. Needs an Equihash miner such
+  as an Antminer Z15. Bitcoin miners cannot mine Zcash.
 developer: Zoramine
 website: https://github.com/zakura-core/zakura
 dependencies: []
