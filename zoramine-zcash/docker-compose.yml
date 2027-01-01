@@ -9,7 +9,7 @@ services:
       APP_PORT: 8080
 
   node:
-    image: zakuracore/zakura:1.11.0@sha256:9ef71f74ff7dc8d934fda47f48d3389eb4743b55851985facd0cc51da0de0a5e
+    image: zakuracore/zakura:1.11.1@sha256:d163c6e1e32cc0508dbcca6a3ea2efedfa1d3f86c566e04f3ab6d5ab52c8ee45
     restart: unless-stopped
     init: true
     stop_grace_period: 2m
@@ -51,9 +51,9 @@ services:
     cpus: 0.5
     mem_limit: 128m
     environment:
-      NODE_VERSION: "1.11.0"
+      NODE_VERSION: "1.11.1"
       # Last block this node version accepts. Set by the update workflow.
-      NODE_LAST_BLOCK: "3752904"
+      NODE_LAST_BLOCK: "3773636"
       STRATUM_PORT: "3336"
     ports:
       # Miners connect here

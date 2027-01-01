@@ -2,7 +2,7 @@ manifestVersion: 1
 id: zoramine-zcash
 category: bitcoin
 name: Zcash Solo
-version: "1.11.0.2"
+version: "1.11.1"
 tagline: Pruned Zcash node and solo mining pool
 description: >-
   A pruned Zcash full node (Zakura) with its own solo mining pool. Save a payout
